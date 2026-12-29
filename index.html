@@ -743,6 +743,10 @@ let realizado = {};
   if (mudou) localStorage.setItem(STORAGE_KEY, JSON.stringify(realizado));
 })();
 
+// Texto vindo da nuvem ou de arquivo importado: sempre passar por aqui antes de montar HTML.
+function escHtml(v){
+  return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 function fmtNum(v){
   if (v === null || v === undefined) return '–';
   v = Math.round(v); // exibição sempre em números inteiros (nº de pessoas)
@@ -1333,8 +1337,8 @@ function renderTabelaFuncoes(){
   const ordenado = [...FUNCOES].sort((a,b)=> b.pico - a.pico);
   tbody.innerHTML = ordenado.map(f => `
     <tr>
-      <td>${f.item}</td>
-      <td>${f.funcao}</td>
+      <td>${escHtml(f.item)}</td>
+      <td>${escHtml(f.funcao)}</td>
       <td class="num">${fmtNum(f.pico)}</td>
       <td>${(f.pico/PICO_TEORICO*100).toFixed(1)}%</td>
     </tr>
@@ -2405,7 +2409,7 @@ renderTudo();
         const dataFmt = (d.criadoEm && d.criadoEm.toDate) ? d.criadoEm.toDate().toLocaleString('pt-BR') : '—';
         const linha = document.createElement('div');
         linha.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border:1px solid var(--border); border-radius:8px;';
-        linha.innerHTML = `<div><div style="font-weight:700; font-size:13px;">${(d.nome || '(sem nome)').replace(/</g,'&lt;')}</div><div style="font-size:12px; color:var(--text-muted);">${dataFmt}</div></div>`;
+        linha.innerHTML = `<div><div style="font-weight:700; font-size:13px;">${escHtml(d.nome || '(sem nome)')}</div><div style="font-size:12px; color:var(--text-muted);">${dataFmt}</div></div>`;
         const btnCarregar = document.createElement('button');
         btnCarregar.className = 'btn-primary';
         btnCarregar.textContent = 'Carregar';
